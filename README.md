@@ -1,0 +1,1 @@
+#A small rpg style game where you are a mad scientist performing the Last experiment. You will have to copy paste the code save it as an .HTML file and put the Echoes.jpg picture from issues folder on the same folder with your code..and you are ready to play double clicking the .html file.Enjoy!
