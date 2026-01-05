@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Last Experiment</title>
+  <style>
+    :root {
+      --ink: #0f0f0f;
+      --accent: #4b7bec;
+      --danger: #b23a3a;
+      --panel-bg: rgba(255,255,255,0.92);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Georgia", serif;
+      background: #e9ecef;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      width: 96vw;
+      height: 92vh;
+      max-width: 1700px;
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.25);
+    }
+
+    .art {
+      background: url("Echoes.jpg") center/contain no-repeat;
+      background-color: #f8f9fa;
+    }
+
+    .panel {
+      padding: 3.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #ffffff, #f1f3f5);
+    }
+
+    h1 {
+      font-size: 2.7rem;
+      margin: 0 0 0.4rem;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      font-style: italic;
+      color: #555;
+      margin-bottom: 2.5rem;
+    }
+
+    .log {
+      background: var(--panel-bg);
+      border-left: 5px solid var(--accent);
+      padding: 2.2rem 2.6rem;
+      font-size: 1.15rem;
+      line-height: 1.85;
+      margin-bottom: 2.5rem;
+      min-height: 260px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+    }
+
+    button {
+      background: white;
+      color: var(--ink);
+      border: 1px solid #ccc;
+      border-radius: 18px;
+      padding: 1.2rem 1.4rem;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .safe:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .stats {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #555;
+      padding-top: 2.5rem;
+    }
+
+    .ending {
+      padding: 4rem;
+      text-align: center;
+    }
+
+    .ending h2 {
+      font-size: 2.4rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage" id="game">
+    <div class="art"></div>
+
+    <div class="panel">
+      <h1>The Last Experiment</h1>
+      <div class="subtitle">Your notes are unstable. So are you.</div>
+
+      <div class="log" id="log"></div>
+      <div class="choices" id="choices"></div>
+
+      <div class="stats">
+        <div id="day">Day 1</div>
+        <div id="sanity">Sanity: 100%</div>
+        <div id="progress">Experiment: 0%</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scenes = [
+      {
+        text: "Day 1. The apparatus is finally assembled. I keep checking the equations even though I know them by heart. If this works, it will change everything. If it fails... well. Failure is data.",
+        options: [
+          { label: "Run a low-power calibration test", sanity: +5, progress: +10, class: "safe" },
+          { label: "Jump straight to full activation", sanity: -15, progress: +25, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 2. Minor fluctuations in the field coils. Nothing unexpected. Still, I slept next to the machine last night. I wanted to hear it breathe.",
+        options: [
+          { label: "Tighten tolerances and log anomalies", sanity: +5, progress: +10, class: "safe" },
+          { label: "Increase output to drown out the noise", sanity: -10, progress: +15, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 3. The readings are inconsistent. Sometimes the machine hums like it is alive. Sometimes it screams. I haven’t slept. Sleep feels inefficient.",
+        options: [
+          { label: "Shut down and rest for a few hours", sanity: +10, progress: 0, class: "safe" },
+          { label: "Modify the neural dampeners manually", sanity: -20, progress: +20, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 4. I dreamed in equations. When I woke up, the solution was written on the whiteboard in my handwriting. I do not remember writing it.",
+        options: [
+          { label: "Erase the board and re-derive the math", sanity: +5, progress: +5, class: "safe" },
+          { label: "Trust the dream and implement the solution", sanity: -15, progress: +20, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 5. The machine reacted before I touched it today. Proximity sensitivity was not part of the design. I added it to the notes anyway.",
+        options: [
+          { label: "Install additional safety interlocks", sanity: +5, progress: +10, class: "safe" },
+          { label: "Remove the interlocks for clearer data", sanity: -15, progress: +20, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 6. Something answered back today. Not verbally. More like a pressure behind the eyes. I may be anthropomorphizing the data. Or the data may be learning me.",
+        options: [
+          { label: "Record the phenomenon objectively", sanity: +5, progress: +15, class: "safe" },
+          { label: "Attempt direct cognitive synchronization", sanity: -25, progress: +30, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 7. I can anticipate the machine’s fluctuations before they occur. Prediction or coincidence? The distinction feels increasingly academic.",
+        options: [
+          { label: "Blind the sensors and test prediction accuracy", sanity: +5, progress: +10, class: "safe" },
+          { label: "Rely entirely on intuition", sanity: -20, progress: +25, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 8. I received an email from myself. Timestamped three days from now. It contained only one sentence: ‘Do not shut it down.’",
+        options: [
+          { label: "Delete the message and increase security", sanity: +5, progress: +5, class: "safe" },
+          { label: "Follow the instruction precisely", sanity: -20, progress: +20, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 9. The machine no longer reacts to manual input. It waits. I think it prefers when I hesitate.",
+        options: [
+          { label: "Resume strict procedural control", sanity: +5, progress: +10, class: "safe" },
+          { label: "Let the system self-direct", sanity: -25, progress: +30, class: "danger" }
+        ]
+      },
+      {
+        text: "Day 10. I can’t tell if I’m running the experiment or if it is running me. The distinction matters less every hour.",
+        options: [
+          { label: "Terminate the experiment permanently", sanity: +15, progress: -20, class: "safe" },
+          { label: "Initiate final convergence sequence", sanity: -30, progress: +40, class: "danger" }
+        ]
+      }
+    ];
+
+    let index = 0;
+    let sanity = 100;
+    let progress = 0;
+
+    const logEl = document.getElementById("log");
+    const choicesEl = document.getElementById("choices");
+    const dayEl = document.getElementById("day");
+    const sanityEl = document.getElementById("sanity");
+    const progressEl = document.getElementById("progress");
+    const gameEl = document.getElementById("game");
+
+    function renderScene() {
+      const scene = scenes[index];
+      logEl.textContent = scene.text;
+      choicesEl.innerHTML = "";
+
+      scene.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt.label;
+        btn.className = opt.class;
+        btn.onclick = () => choose(opt);
+        choicesEl.appendChild(btn);
+      });
+
+      dayEl.textContent = `Day ${index + 1}`;
+      sanityEl.textContent = `Sanity: ${sanity}%`;
+      progressEl.textContent = `Experiment: ${progress}%`;
+    }
+
+    function choose(option) {
+      sanity = Math.max(0, Math.min(100, sanity + option.sanity));
+      progress = Math.max(0, Math.min(100, progress + option.progress));
+      index++;
+
+      if (sanity <= 0 || progress >= 100 || index >= scenes.length) {
+        renderEnding();
+      } else {
+        renderScene();
+      }
+    }
+
+    function renderEnding() {
+      let title, text;
+
+      if (sanity <= 0) {
+        title = "Catastrophic Insight";
+        text = "You learned the truth too quickly. Your notes end mid-sentence, but the machine keeps running.";
+      } else if (progress >= 100) {
+        title = "Successful Failure";
+        text = "The experiment works. The result is undeniable. So is the cost. You are no longer certain which of you made it possible.";
+      } else {
+        title = "Abandoned Breakthrough";
+        text = "You shut it down before the final step. The world remains unchanged. Some nights, you wonder what tried to reach you.";
+      }
+
+      gameEl.innerHTML = `
+        <div class="ending">
+          <h2>${title}</h2>
+          <p>${text}</p>
+          <button onclick="location.reload()">Begin Again</button>
+        </div>
+      `;
+    }
+
+    renderScene();
+  </script>
+</body>
+</html>
